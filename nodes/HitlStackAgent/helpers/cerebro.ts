@@ -81,15 +81,51 @@ export async function cerebroListAgents(ctx: Ctx): Promise<CerebroAgent[]> {
 
 export interface CerebroIngestResult {
 	delivered: boolean;
+	/**
+	 * True when the gateway gave up (502/503/504 or a timeout) so we cannot tell whether
+	 * Cerebro processed the trace. A slow cold start can still open the review case.
+	 */
+	unconfirmed?: boolean;
 	url: string;
 	acceptedSpans?: number;
 	rejectedSpans?: number;
 	error?: string;
 }
 
+// A cold-started ingest service can take close to a minute to boot, so allow a
+// generous timeout. There is deliberately no retry: a gateway timeout can still
+// leave the review case created, and re-sending the trace could duplicate it.
+const INGEST_TIMEOUT_MS = 60_000;
+const GATEWAY_STATUSES = new Set([502, 503, 504]);
+const TIMEOUT_CODES = new Set(['ECONNABORTED', 'ETIMEDOUT', 'ESOCKETTIMEDOUT']);
+
+interface HttpErrorLike {
+	message?: string;
+	code?: string;
+	httpCode?: string | number;
+	statusCode?: number;
+	response?: { status?: number };
+}
+
+function errorStatus(error: unknown): number | undefined {
+	const e = error as HttpErrorLike;
+	const raw = e.response?.status ?? e.statusCode ?? e.httpCode;
+	const status = typeof raw === 'string' ? Number.parseInt(raw, 10) : raw;
+	return Number.isFinite(status) ? status : undefined;
+}
+
+/** A gateway timeout or transport timeout: the request may have reached Cerebro. */
+function isUnconfirmed(error: unknown): boolean {
+	const status = errorStatus(error);
+	if (status !== undefined && GATEWAY_STATUSES.has(status)) return true;
+	const code = (error as HttpErrorLike).code;
+	return code !== undefined && TIMEOUT_CODES.has(code);
+}
+
 /**
  * Sends the trace to Cerebro for review. Best effort: a delivery failure is
- * reported on the item rather than failing the workflow.
+ * reported on the item rather than failing the workflow. Gateway timeouts are
+ * reported as unconfirmed (not failed) because the case may still have been opened.
  */
 export async function cerebroIngestTraces(
 	ctx: IExecuteFunctions,
@@ -103,6 +139,7 @@ export async function cerebroIngestTraces(
 			url,
 			method: 'POST',
 			json: true,
+			timeout: INGEST_TIMEOUT_MS,
 			headers: { Authorization: `Bearer ${token}`, 'content-type': 'application/json' },
 			body: payload,
 		})) as { accepted_spans?: number; rejected_spans?: number };
@@ -117,7 +154,12 @@ export async function cerebroIngestTraces(
 			agentId,
 			error: (error as Error).message,
 		});
-		return { delivered: false, url, error: (error as Error).message };
+		return {
+			delivered: false,
+			unconfirmed: isUnconfirmed(error),
+			url,
+			error: (error as Error).message,
+		};
 	}
 }
 

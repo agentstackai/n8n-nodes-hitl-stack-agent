@@ -78,6 +78,8 @@ export function buildHitlOtlp(input: HitlTraceInput): ExportTraceServiceRequest 
 		attr('gen_ai.agent.id', input.agentId),
 		attr('gen_ai.agent.name', input.agentName),
 		attr('gen_ai.prompt', input.prompt),
+		// The Cerebro review UI reads the reviewer-facing question from `user_query`.
+		attr('user_query', input.prompt),
 		attr('gen_ai.completion', input.completion),
 		// Flags the span as a review request.
 		attr('cerebro_review', true),

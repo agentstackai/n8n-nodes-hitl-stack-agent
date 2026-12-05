@@ -154,9 +154,16 @@ export class HitlStackAgent implements INodeType {
 						...items[0].json,
 						review: {
 							mode: 'cerebro',
-							// Only "pending" once Cerebro actually accepted the trace; a failed
-							// delivery must not read as awaiting human input downstream.
-							status: result.delivered && result.acceptedSpans !== 0 ? 'pending' : 'failed',
+							// "pending" only once Cerebro accepted the trace. "unconfirmed" means the
+							// gateway timed out, so a case may or may not exist; "failed" is a
+							// definite error. Neither reads as awaiting human input downstream.
+							status: result.delivered
+								? result.acceptedSpans !== 0
+									? 'pending'
+									: 'failed'
+								: result.unconfirmed
+									? 'unconfirmed'
+									: 'failed',
 							agentId,
 							traceId,
 							delivered: result.delivered,

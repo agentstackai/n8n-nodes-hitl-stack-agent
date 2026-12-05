@@ -99,12 +99,16 @@ was sent:
 }
 ```
 
-- `status` is `"pending"` only when Cerebro accepted the answer for review;
-  otherwise it is `"failed"` — so a delivery failure never reads downstream as
+- `status` is `"pending"` only when Cerebro accepted the answer for review.
+  `"unconfirmed"` means the gateway timed out (502, 503, 504 or a timeout), so a
+  review case may or may not exist — check Cerebro before assuming it was lost.
+  `"failed"` is a definite error. A delivery problem never reads downstream as
   "awaiting human input".
 - `delivered` / `acceptedSpans` reflect Cerebro's response. Delivery is
-  best-effort: a transport error is reported on the item (and `status: failed`)
-  rather than throwing, so a telemetry hiccup doesn't fail your workflow item.
+  best-effort: a transport error is reported on the item (with `error`) rather
+  than throwing, so a telemetry hiccup doesn't fail your workflow item. The node
+  waits up to 60 seconds for Cerebro and does **not** retry, because a retried
+  trace could open a duplicate case.
 - `traceId` lets you correlate the n8n run with the Cerebro review case.
 
 ## How it works
