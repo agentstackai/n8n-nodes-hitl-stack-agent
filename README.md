@@ -60,9 +60,17 @@ an answer from n8n. It takes about ten minutes.
 The node sends every review to a Cerebro **agent**, so you need an agent, your
 gateway's **Base URL** and an **API key** before you set up n8n.
 
+Cerebro has two addresses. Do not mix them up:
+
+| What | URL | Used for |
+| --- | --- | --- |
+| **Cerebro review app** (web UI) | https://hitl-frontend.icydesert-76825898.southindia.azurecontainerapps.io | Sign in here in a browser to create agents and API keys and to review answers (Parts 1 and 3). |
+| **Cerebro URL** (API gateway) | `https://cerebro-stg-apim.azure-api.net` | The **Base URL** in the n8n credential (Part 2). |
+
 #### Step 1. Create the agent
 
-In the Cerebro review app open the **Agents** tab, which lists every agent in your
+Open the Cerebro review app at
+https://hitl-frontend.icydesert-76825898.southindia.azurecontainerapps.io, sign in, and open the **Agents** tab, which lists every agent in your
 organisation. Click **+ Onboard agent**.
 
 ![Cerebro Agents tab listing agents with a + Onboard agent button](https://raw.githubusercontent.com/agentstackai/n8n-nodes-hitl-stack-agent/main/docs/images/agent-0-agents-tab.jpg)
@@ -86,7 +94,7 @@ This is the Cerebro API gateway, not the web address of the review app.
 
 #### Step 3. Create an API key
 
-In the review app open **Settings → API keys** and click **+ Create key**. Give the
+In the Cerebro review app open **Settings → API keys** and click **+ Create key**. Give the
 key a name (for example `n8n`). Under **Agents**, tick the agent you created, or
 leave all unticked to allow every agent. Click **Create key** and copy the key
 straight away. You enter it in n8n in step 5, and you can create a new one at any
@@ -173,7 +181,9 @@ If `status` is `unconfirmed` or `failed`, see [Output](#output).
 
 #### Step 9. Open the review queue
 
-Sign in to the Cerebro review app and open **Review Queue**. Click **Pending** to
+Open the Cerebro review app
+(https://hitl-frontend.icydesert-76825898.southindia.azurecontainerapps.io), sign in
+and open **Review Queue**. Click **Pending** to
 list cases waiting for a decision. The case from step 8 is there. The **Agent
 Name** column shows the agent you picked in the node, the **User Question** column
 shows the question that was asked, **Time** shows the date and time, and its
