@@ -55,7 +55,7 @@ After installation the **HITLStackAgent** node appears in the nodes panel.
 A complete walk-through, from creating an agent in Cerebro to a human reviewing
 an answer from n8n. It takes about ten minutes.
 
-### Part 1 — Get your Cerebro agent, Base URL and API key
+### Part 1 — Get your Cerebro agent, URL and API key
 
 The node sends every review to a Cerebro **agent**, so you need an agent, your
 gateway's **Base URL** and an **API key** before you set up n8n.
@@ -69,19 +69,15 @@ to upload and no fields to configure.
 
 ![Cerebro Agent Onboarding with the name and OTLP/HTTP selected](https://raw.githubusercontent.com/agentstackai/n8n-nodes-hitl-stack-agent/main/docs/images/agent-1-details.jpg)
 
-#### Step 2. Find your Base URL
+#### Step 2. Use the Cerebro URL
 
-When the agent is created, Cerebro shows **Agent Successfully Onboarded** with a
-**Connect your agent** box. Its **Endpoint** looks like this:
+The Cerebro URL (the **Base URL** in the n8n credential) is:
 
 ```
-https://<your-gateway>/ingest/v1/agents/<agent-id>/traces
+https://cerebro-stg-apim.azure-api.net
 ```
 
-Your **Base URL** is the part before `/ingest/v1`, for example
-`https://<your-gateway>`. That is your Cerebro API gateway. It is **not** the web
-address of the review app. If you no longer have this page, ask your Cerebro admin
-for the gateway address.
+This is the Cerebro API gateway, not the web address of the review app.
 
 #### Step 3. Create an API key
 
@@ -103,16 +99,27 @@ package name `n8n-nodes-hitl-stack-agent`, tick the acknowledgement box and clic
 
 ![Install community nodes dialog with the package name entered](https://raw.githubusercontent.com/agentstackai/n8n-nodes-hitl-stack-agent/main/docs/images/01-install.jpg)
 
-#### Step 5. Add your Cerebro credential
+#### Step 5. Create the Cerebro credential in n8n
 
-Go to **Overview → Credentials → Create credential**, search for **Cerebro API**
-and fill in:
+You need the Cerebro URL from step 2 and the API key from step 3.
 
-- **Base URL** — your Cerebro API gateway, from step 2 (the endpoint without
-  `/ingest/v1/...`).
-- **API Key** — the key you created in step 3.
+1. In n8n open **Overview** and select the **Credentials** tab.
+2. Click **Create credential**.
+3. In the search box type `Cerebro` and choose **Cerebro API**, then click
+   **Continue**.
+4. Fill in the form:
+   - **Base URL**: `https://cerebro-stg-apim.azure-api.net`
+   - **API Key**: paste the key you copied in step 3. n8n hides it as you type.
+5. Click **Save**. n8n tests the connection straight away and shows
+   **Connection tested successfully** when the URL and key are right. If the test
+   fails, check the Base URL has no extra path and that the key has not been
+   revoked, then use **Retry**.
+6. Optionally rename the credential at the top (for example `Cerebro account`), then
+   close the dialog.
 
-Save. n8n tests the connection for you.
+You can also create the credential from the node itself: open **HITLStackAgent**,
+click the **Credential** field and choose **Create new credential**. The form is
+the same.
 
 ![Cerebro API credential form with Base URL and API Key fields](https://raw.githubusercontent.com/agentstackai/n8n-nodes-hitl-stack-agent/main/docs/images/02-credential.jpg)
 
