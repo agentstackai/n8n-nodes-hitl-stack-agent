@@ -62,10 +62,15 @@ gateway's **Base URL** and an **API key** before you set up n8n.
 
 #### Step 1. Create the agent
 
-In the Cerebro review app open **Agent Onboarding**. Enter an **Agent Name** (it
-must be unique in your organisation), set **API** to **OTLP/HTTP**, and click
-**Create Agent**. OTLP/HTTP agents are set up automatically, so there is no trace
-to upload and no fields to configure.
+In the Cerebro review app open the **Agents** tab, which lists every agent in your
+organisation. Click **+ Onboard agent**.
+
+![Cerebro Agents tab listing agents with a + Onboard agent button](https://raw.githubusercontent.com/agentstackai/n8n-nodes-hitl-stack-agent/main/docs/images/agent-0-agents-tab.jpg)
+
+Enter an **Agent Name** (it must be unique in your organisation), set **API** to
+**OTLP/HTTP (recommended for n8n)**, and click **Create Agent**. OTLP/HTTP agents
+are set up automatically, so there is no trace to upload and no fields to
+configure. The new agent then appears in the **Agents** tab with status **Ready**.
 
 ![Cerebro Agent Onboarding with the name and OTLP/HTTP selected](https://raw.githubusercontent.com/agentstackai/n8n-nodes-hitl-stack-agent/main/docs/images/agent-1-details.jpg)
 
@@ -169,9 +174,11 @@ If `status` is `unconfirmed` or `failed`, see [Output](#output).
 #### Step 9. Open the review queue
 
 Sign in to the Cerebro review app and open **Review Queue**. Click **Pending** to
-list cases waiting for a decision. The case from step 8 is there; its **User
-Question** column shows the question that was asked, and its **Trace ID** matches
-the `traceId` from the n8n output.
+list cases waiting for a decision. The case from step 8 is there. The **Agent
+Name** column shows the agent you picked in the node, the **User Question** column
+shows the question that was asked, **Time** shows the date and time, and its
+**Trace ID** matches the `traceId` from the n8n output. Use the **All Agents**
+dropdown to show only one agent's cases.
 
 ![Cerebro Review Queue filtered to Pending cases](https://raw.githubusercontent.com/agentstackai/n8n-nodes-hitl-stack-agent/main/docs/images/06-review-queue.jpg)
 
@@ -179,7 +186,10 @@ the `traceId` from the n8n output.
 
 Click the case ID. The **Action Detail** page shows:
 
+- **Agent Name**, **Trace ID**, and the date and **Time** of the case.
 - **User Question** — what the user asked the agent.
+- **Agent Answer** — the answer from your AI Agent, which is what you are
+  reviewing.
 - **Agent Action** — the type of review case.
 - **Field Review** — everything the node sent, including the agent name, the
   question (`user_query`) and the agent's answer (`gen_ai_completion`).
@@ -188,7 +198,7 @@ Click the case ID. The **Action Detail** page shows:
 
 #### Step 11. Make a decision
 
-Read the answer under `gen_ai_completion`. Optionally add feedback next to any
+Read the **Agent Answer**. Optionally add feedback next to any
 field, then choose **Approve Action**, **Reject Action** or **Request Changes**.
 The decision is recorded in Cerebro against the trace.
 
