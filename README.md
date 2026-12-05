@@ -52,12 +52,50 @@ After installation the **HITLStackAgent** node appears in the nodes panel.
 
 ## Quick start
 
-A complete walk-through, from installing the node to a human reviewing an agent
-answer in Cerebro. It takes about ten minutes.
+A complete walk-through, from creating an agent in Cerebro to a human reviewing
+an answer from n8n. It takes about ten minutes.
 
-### Part 1 — Set up the node in n8n
+### Part 1 — Get your Cerebro agent, Base URL and API key
 
-#### Step 1. Install the node
+The node sends every review to a Cerebro **agent**, so you need an agent, your
+gateway's **Base URL** and an **API key** before you set up n8n.
+
+#### Step 1. Create the agent
+
+In the Cerebro review app open **Agent Onboarding**. Enter an **Agent Name** (it
+must be unique in your organisation), set **API** to **OTLP/HTTP**, and click
+**Create Agent**. OTLP/HTTP agents are set up automatically, so there is no trace
+to upload and no fields to configure.
+
+![Cerebro Agent Onboarding with the name and OTLP/HTTP selected](https://raw.githubusercontent.com/agentstackai/n8n-nodes-hitl-stack-agent/main/docs/images/agent-1-details.jpg)
+
+#### Step 2. Find your Base URL
+
+When the agent is created, Cerebro shows **Agent Successfully Onboarded** with a
+**Connect your agent** box. Its **Endpoint** looks like this:
+
+```
+https://<your-gateway>/ingest/v1/agents/<agent-id>/traces
+```
+
+Your **Base URL** is the part before `/ingest/v1`, for example
+`https://<your-gateway>`. That is your Cerebro API gateway. It is **not** the web
+address of the review app. If you no longer have this page, ask your Cerebro admin
+for the gateway address.
+
+#### Step 3. Create an API key
+
+In the review app open **Settings → API keys** and click **+ Create key**. Give the
+key a name (for example `n8n`). Under **Agents**, tick the agent you created, or
+leave all unticked to allow every agent. Click **Create key** and copy the key
+straight away. You enter it in n8n in step 5, and you can create a new one at any
+time.
+
+![Cerebro Create API key dialog with a name and agent selection](https://raw.githubusercontent.com/agentstackai/n8n-nodes-hitl-stack-agent/main/docs/images/agent-2-api-key.png)
+
+### Part 2 — Set up the node in n8n
+
+#### Step 4. Install the node
 
 In n8n go to **Settings → Community nodes → Install a community node**. Type the
 package name `n8n-nodes-hitl-stack-agent`, tick the acknowledgement box and click
@@ -65,19 +103,20 @@ package name `n8n-nodes-hitl-stack-agent`, tick the acknowledgement box and clic
 
 ![Install community nodes dialog with the package name entered](https://raw.githubusercontent.com/agentstackai/n8n-nodes-hitl-stack-agent/main/docs/images/01-install.jpg)
 
-#### Step 2. Add your Cerebro credential
+#### Step 5. Add your Cerebro credential
 
 Go to **Overview → Credentials → Create credential**, search for **Cerebro API**
 and fill in:
 
-- **Base URL** — the root of your Cerebro API gateway.
-- **API Key** — your Cerebro API key.
+- **Base URL** — your Cerebro API gateway, from step 2 (the endpoint without
+  `/ingest/v1/...`).
+- **API Key** — the key you created in step 3.
 
 Save. n8n tests the connection for you.
 
 ![Cerebro API credential form with Base URL and API Key fields](https://raw.githubusercontent.com/agentstackai/n8n-nodes-hitl-stack-agent/main/docs/images/02-credential.jpg)
 
-#### Step 3. Build the workflow
+#### Step 6. Build the workflow
 
 Create a workflow with three nodes in a row:
 
@@ -89,11 +128,11 @@ HITLStackAgent node sends it to Cerebro.
 
 ![Workflow: When chat message received, AI Agent with Anthropic Chat Model, HITLStackAgent](https://raw.githubusercontent.com/agentstackai/n8n-nodes-hitl-stack-agent/main/docs/images/03-workflow.jpg)
 
-#### Step 4. Configure HITLStackAgent
+#### Step 7. Configure HITLStackAgent
 
 Double-click the HITLStackAgent node and set:
 
-1. **Credential** — the Cerebro credential from step 2.
+1. **Credential** — the Cerebro credential from step 5.
 2. **Operation** — leave as **Send for Review**.
 3. **Agent Name or ID** — pick your agent from the list (loaded live from
    Cerebro). Reviews are grouped under this agent.
@@ -103,7 +142,7 @@ Double-click the HITLStackAgent node and set:
 
 ![HITLStackAgent settings: credential, operation, agent, context options](https://raw.githubusercontent.com/agentstackai/n8n-nodes-hitl-stack-agent/main/docs/images/04-node-settings.jpg)
 
-#### Step 5. Run it
+#### Step 8. Run it
 
 Open the chat (**Open chat**) and ask the agent something, for example
 *"In one sentence, what is an exchange policy?"*. The AI Agent answers and
@@ -118,18 +157,18 @@ identifies this case in Cerebro.
 
 If `status` is `unconfirmed` or `failed`, see [Output](#output).
 
-### Part 2 — Review the answer in Cerebro
+### Part 3 — Review the answer in Cerebro
 
-#### Step 6. Open the review queue
+#### Step 9. Open the review queue
 
 Sign in to the Cerebro review app and open **Review Queue**. Click **Pending** to
-list cases waiting for a decision. The case from step 5 is there; its **User
+list cases waiting for a decision. The case from step 8 is there; its **User
 Question** column shows the question that was asked, and its **Trace ID** matches
 the `traceId` from the n8n output.
 
 ![Cerebro Review Queue filtered to Pending cases](https://raw.githubusercontent.com/agentstackai/n8n-nodes-hitl-stack-agent/main/docs/images/06-review-queue.jpg)
 
-#### Step 7. Open the case
+#### Step 10. Open the case
 
 Click the case ID. The **Action Detail** page shows:
 
@@ -140,7 +179,7 @@ Click the case ID. The **Action Detail** page shows:
 
 ![Cerebro Action Detail page showing the user question and the extracted fields](https://raw.githubusercontent.com/agentstackai/n8n-nodes-hitl-stack-agent/main/docs/images/07-review-case.jpg)
 
-#### Step 8. Make a decision
+#### Step 11. Make a decision
 
 Read the answer under `gen_ai_completion`. Optionally add feedback next to any
 field, then choose **Approve Action**, **Reject Action** or **Request Changes**.
@@ -152,7 +191,7 @@ The decision is recorded in Cerebro against the trace.
 > not receive the decision back; use Cerebro to see what was approved or
 > rejected.
 
-> Screens in Part 2 come from the Cerebro review app and may look different in
+> Screens in Parts 1 and 3 come from the Cerebro review app and may look different in
 > your Cerebro deployment.
 
 ## Credentials
