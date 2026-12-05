@@ -9,7 +9,8 @@ human to approve or correct. The workflow **continues immediately** — the
 execution is never parked — so the review happens out-of-band rather than
 blocking the run.
 
-[Installation](#installation) · [Credentials](#credentials) ·
+[Installation](#installation) · [Quick start](#quick-start) ·
+[Credentials](#credentials) ·
 [Operations](#operations) · [Node parameters](#node-parameters) ·
 [Output](#output) · [Example workflow](#example-workflow) ·
 [Compatibility](#compatibility) · [Resources](#resources)
@@ -48,6 +49,111 @@ After installation the **HITLStackAgent** node appears in the nodes panel.
 - A **Cerebro** account with an API gateway Base URL, an API key, and at least
   one agent configured to route answers to human review. Refer to your Cerebro
   documentation for how to set up an agent and enable reviews.
+
+## Quick start
+
+A complete walk-through, from installing the node to a human reviewing an agent
+answer in Cerebro. It takes about ten minutes.
+
+### Part 1 — Set up the node in n8n
+
+#### Step 1. Install the node
+
+In n8n go to **Settings → Community nodes → Install a community node**. Type the
+package name `n8n-nodes-hitl-stack-agent`, tick the acknowledgement box and click
+**Install**.
+
+![Install community nodes dialog with the package name entered](https://raw.githubusercontent.com/agentstackai/n8n-nodes-hitl-stack-agent/main/docs/images/01-install.jpg)
+
+#### Step 2. Add your Cerebro credential
+
+Go to **Overview → Credentials → Create credential**, search for **Cerebro API**
+and fill in:
+
+- **Base URL** — the root of your Cerebro API gateway.
+- **API Key** — your Cerebro API key.
+
+Save. n8n tests the connection for you.
+
+![Cerebro API credential form with Base URL and API Key fields](https://raw.githubusercontent.com/agentstackai/n8n-nodes-hitl-stack-agent/main/docs/images/02-credential.jpg)
+
+#### Step 3. Build the workflow
+
+Create a workflow with three nodes in a row:
+
+**Chat Trigger → AI Agent (with a chat model) → HITLStackAgent**
+
+Add **HITLStackAgent** after the AI Agent: click the **+** on the AI Agent's
+output and search for `HITLStackAgent`. The AI Agent produces the answer; the
+HITLStackAgent node sends it to Cerebro.
+
+![Workflow: When chat message received, AI Agent with Anthropic Chat Model, HITLStackAgent](https://raw.githubusercontent.com/agentstackai/n8n-nodes-hitl-stack-agent/main/docs/images/03-workflow.jpg)
+
+#### Step 4. Configure HITLStackAgent
+
+Double-click the HITLStackAgent node and set:
+
+1. **Credential** — the Cerebro credential from step 2.
+2. **Operation** — leave as **Send for Review**.
+3. **Agent Name or ID** — pick your agent from the list (loaded live from
+   Cerebro). Reviews are grouped under this agent.
+4. **Include Upstream Context** — keep this on, so the reviewer sees the
+   question as well as the answer.
+5. **Context Depth** — leave at `2`.
+
+![HITLStackAgent settings: credential, operation, agent, context options](https://raw.githubusercontent.com/agentstackai/n8n-nodes-hitl-stack-agent/main/docs/images/04-node-settings.jpg)
+
+#### Step 5. Run it
+
+Open the chat (**Open chat**) and ask the agent something, for example
+*"In one sentence, what is an exchange policy?"*. The AI Agent answers and
+HITLStackAgent sends the question and answer to Cerebro. **The workflow does not
+wait for the review**; it carries on straight away.
+
+Open HITLStackAgent in the execution to check the result. `status: pending` means
+Cerebro accepted the answer and a review case was opened. Note the `traceId`; it
+identifies this case in Cerebro.
+
+![HITLStackAgent output showing the answer and a review object with status pending](https://raw.githubusercontent.com/agentstackai/n8n-nodes-hitl-stack-agent/main/docs/images/05-node-output.jpg)
+
+If `status` is `unconfirmed` or `failed`, see [Output](#output).
+
+### Part 2 — Review the answer in Cerebro
+
+#### Step 6. Open the review queue
+
+Sign in to the Cerebro review app and open **Review Queue**. Click **Pending** to
+list cases waiting for a decision. The case from step 5 is there; its **User
+Question** column shows the question that was asked, and its **Trace ID** matches
+the `traceId` from the n8n output.
+
+![Cerebro Review Queue filtered to Pending cases](https://raw.githubusercontent.com/agentstackai/n8n-nodes-hitl-stack-agent/main/docs/images/06-review-queue.jpg)
+
+#### Step 7. Open the case
+
+Click the case ID. The **Action Detail** page shows:
+
+- **User Question** — what the user asked the agent.
+- **Agent Action** — the type of review case.
+- **Field Review** — everything the node sent, including the agent name, the
+  question (`user_query`) and the agent's answer (`gen_ai_completion`).
+
+![Cerebro Action Detail page showing the user question and the extracted fields](https://raw.githubusercontent.com/agentstackai/n8n-nodes-hitl-stack-agent/main/docs/images/07-review-case.jpg)
+
+#### Step 8. Make a decision
+
+Read the answer under `gen_ai_completion`. Optionally add feedback next to any
+field, then choose **Approve Action**, **Reject Action** or **Request Changes**.
+The decision is recorded in Cerebro against the trace.
+
+![Cerebro case with the agent answer and the Approve, Reject and Request Changes buttons](https://raw.githubusercontent.com/agentstackai/n8n-nodes-hitl-stack-agent/main/docs/images/08-review-decision.jpg)
+
+> The review happens outside n8n. The node never pauses the execution and does
+> not receive the decision back; use Cerebro to see what was approved or
+> rejected.
+
+> Screens in Part 2 come from the Cerebro review app and may look different in
+> your Cerebro deployment.
 
 ## Credentials
 
