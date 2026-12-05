@@ -46,6 +46,22 @@ export class HitlStackAgent implements INodeType {
 		],
 		properties: [
 			{
+				displayName: 'Operation',
+				name: 'operation',
+				type: 'options',
+				noDataExpression: true,
+				options: [
+					{
+						name: 'Send for Review',
+						value: 'sendForReview',
+						description:
+							'Send the agent answer to Cerebro for human review without pausing the workflow',
+						action: 'Send an agent answer for human review',
+					},
+				],
+				default: 'sendForReview',
+			},
+			{
 				displayName:
 					'The item is sent to Cerebro as a trace and the workflow continues immediately. A review case is opened in Cerebro; this execution is not paused.',
 				name: 'notice',

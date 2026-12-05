@@ -15,6 +15,10 @@ project follows [Semantic Versioning](https://semver.org/).
   times out (HTTP 502, 503, 504, or a transport timeout). A review case may still
   have been opened, so check Cerebro before assuming the answer was lost.
 
+- An **Operation** field with a single option, **Send for Review**, as n8n's
+  verification rules require every regular node to have one. Existing workflows
+  are unaffected: it defaults to that option and the node's behaviour is the same.
+
 ### Changed
 
 - Sending the answer to Cerebro now waits up to 60 seconds, to allow for a
